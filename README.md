@@ -22,6 +22,12 @@
 </h5>
 <br>
 
+> **Streaming fork** · Use the [browser bundle in this repository](dist/webtorrent.min.js)
+> with `client.add(id, { streaming: true, deselect: true, strategy: 'sequential' })`.
+> This [opt-in mode](docs/api.md#streaming-mode-in-this-fork) prioritizes playback
+> ranges and gives peers more time to grant an upload slot. Browser peers still
+> need WebRTC. The npm and CDN examples below refer to upstream WebTorrent.
+
 **WebTorrent** is a streaming torrent client for **node.js** and the **browser**. YEP,
 THAT'S RIGHT. THE BROWSER. It's written completely in JavaScript – the language of the web
 – so the same code works in both runtimes.

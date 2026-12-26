@@ -132,6 +132,7 @@ If `opts` is specified, then the default options (shown below) will be overridde
   skipVerify: Boolean,       // If true, client will skip verification of pieces for existing store and assume it's correct
   bitfield: Uint8Array,      // Preloaded numerical array/buffer to use to know what pieces are already downloaded (any type accepted by UInt8Array constructor is valid)
   preloadedStore: Function,  // Custom, pre-loaded chunk store (must follow [abstract-chunk-store](https://www.npmjs.com/package/abstract-chunk-store) API)
+  streaming: Boolean,        // Prioritize playback ranges and allow 60s for peer progress (default=false)
   strategy: String,          // Piece selection strategy, `rarest` or `sequential`(defaut=`sequential`)
   noPeersIntervalTime: Number, // The amount of time (in seconds) to wait between each check of the `noPeers` event (default=30)
   paused: Boolean,           // If true, create the torrent in a paused state (default=false)
@@ -163,6 +164,17 @@ If you provide `opts.store`, it will be called as
 **Note (browser only):** If you don't want to retain data across sessions, make sure to manually destroy the torrent store when the page closes (More on how below). This has to happen on the `beforeunload` event at latest, in order for the data to be removed. [About page lifecycles.](https://developers.google.com/web/updates/2018/07/page-lifecycle-api)
 
 **Note:** Downloading a torrent automatically seeds it, making it available for download by other peers.
+
+### Streaming mode in this fork
+
+Use `client.add(id, { streaming: true, deselect: true, strategy: 'sequential' })`
+and start a file stream when the torrent is ready. The iterator selects the range
+requested by the player. The first request follows normal selection priority.
+While choked, the client only uses Allowed Fast for the first missing piece of
+each highest-priority range. It waits 60 seconds before evicting an interested,
+choked peer under queue pressure. Each relevant block extends this grace period.
+The outstanding request timeout is also 60 seconds. Discovery and connection
+timeouts are unchanged. The option is disabled by default.
 
 ## `client.seed(input, [opts], [function onseed (torrent) {}])`
 
